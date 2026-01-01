@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cek Stok Produk | Panel Akrab</title>
+    <style>
+        /* ===== RESET & BASE STYLES ===== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --primary-light: #e0e7ff;
+            --success: #10b981;
+            --success-light: #d1fae5;
+            --success-hover: #059669;
+            --warning: #f59e0b;
+            --warning-light: #fef3c7;
+            --danger: #ef4444;
+            --danger-light: #fee2e2;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-card: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: all 0.2s ease;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            line-height: 1.6;
+            color: var(--text-primary);
+            padding: 20px;
+        }
+
+        /* ===== LAYOUT CONTAINER ===== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        main {
+            background: var(--bg-primary);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            padding: 40px;
+            min-height: 60vh;
+        }
+
+        /* ===== STATUS SECTION ===== */
+        .status-section {
+            background: linear-gradient(135deg, var(--primary-light) 0%, #c7d2fe 100%);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .status-info {
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .status-info h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .status-info p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            background: white;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow);
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.online {
+            background: var(--success);
+            box-shadow: 0 0 0 4px var(--success-light);
+        }
+
+        .status-dot.offline {
+            background: var(--danger);
+            box-shadow: 0 0 0 4px var(--danger-light);
+        }
+
+        .status-dot.loading {
+            background: var(--warning);
+            box-shadow: 0 0 0 4px var(--warning-light);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        /* ===== CONTROLS ===== */
+        .controls {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 280px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 14px 20px;
+            padding-left: 48px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .search-box::before {
+            content: '🔍';
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+        }
+
+        .refresh-btn {
+            padding: 14px 28px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .refresh-btn:hover:not(:disabled) {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .refresh-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .refresh-btn svg {
+            width: 20px;
+            height: 20px;
+            transition: var(--transition);
+        }
+
+        .refresh-btn.loading svg {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ===== STOCK CARDS GRID ===== */
+        .stock-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .stock-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stock-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .stock-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .stock-card:hover::before {
+            opacity: 1;
+        }
+
+        .stock-card.available::before {
+            background: var(--success);
+        }
+
+        .stock-card.out-of-stock::before {
+            background: var(--danger);
+        }
+
+        .stock-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .product-code {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stock-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stock-badge.available {
+            background: var(--success-light);
+            color: var(--success-hover);
+        }
+
+        .stock-badge.out-of-stock {
+            background: var(--danger-light);
+            color: #dc2626;
+        }
+
+        .stock-card-body {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .stock-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .stock-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stock-value.high {
+            color: var(--success);
+        }
+
+        .stock-value.medium {
+            color: var(--warning);
+        }
+
+        .stock-value.low,
+        .stock-value.zero {
+            color: var(--danger);
+        }
+
+        /* ===== SKELETON LOADING ===== */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: var(--radius-sm);
+        }
+
+        .skeleton-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+        }
+
+        .skeleton-header {
+            height: 24px;
+            width: 120px;
+            margin-bottom: 16px;
+        }
+
+        .skeleton-badge {
+            height: 28px;
+            width: 100px;
+            border-radius: 20px;
+            margin-bottom: 16px;
+        }
+
+        .skeleton-body {
+            height: 32px;
+            width: 150px;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 200% 0;
+            }
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        /* ===== ERROR & EMPTY STATES ===== */
+        .error-state,
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .error-icon,
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .error-state h3,
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .error-state p,
+        .empty-state p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            max-width: 500px;
+            margin: 0 auto 20px;
+        }
+
+        .error-btn {
+            padding: 12px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .error-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        /* ===== STATS BAR ===== */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .stat-card.success .stat-value {
+            color: var(--success);
+        }
+
+        .stat-card.warning .stat-value {
+            color: var(--warning);
+        }
+
+        .stat-card.danger .stat-value {
+            color: var(--danger);
+        }
+
+        /* ===== LAST UPDATE ===== */
+        .last-update {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: white;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        footer a {
+            color: white;
+            text-decoration: underline;
+        }
+
+        /* ===== RESPONSIVE DESIGN ===== */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            header p {
+                font-size: 1rem;
+            }
+
+            main {
+                padding: 24px;
+            }
+
+            .status-section {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .search-box,
+            .refresh-btn {
+                width: 100%;
+            }
+
+            .stock-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== TOAST NOTIFICATION ===== */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: var(--radius-sm);
+            background: white;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: var(--transition);
+            z-index: 1000;
+            max-width: 350px;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--danger);
+        }
+
+        .toast.warning {
+            border-left: 4px solid var(--warning);
+        }
+
+        .toast-icon {
+            font-size: 1.5rem;
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-primary);
+        }
+
+        .toast-message {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>📦 Cek Stok Produk akrab</h1>
+            <p>restok tiap jam 7:00 wib pagi</p>
+            <p>kalian pantau teruss</p>
+            <p>refresh auto 1jam</p>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <!-- Status Section -->
+            <section class="status-section">
+                <div class="status-info">
+                    <h2>Status Koneksi</h2>
+                    <p id="status-message">Memeriksa koneksi ke server...</p>
+                </div>
+                <div class="status-indicator">
+                    <div id="status-dot" class="status-dot loading"></div>
+                    <span id="status-text">Memuat...</span>
+                </div>
+            </section>
+
+            <!-- Stats Bar -->
+            <section class="stats-bar">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-products">0</div>
+                    <div class="stat-label">Total Produk</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-value" id="in-stock">0</div>
+                    <div class="stat-label">Tersedia</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-value" id="low-stock">0</div>
+                    <div class="stat-label">Stok Menipis</div>
+                </div>
+                <div class="stat-card danger">
+                    <div class="stat-value" id="out-of-stock">0</div>
+                    <div class="stat-label">Habis</div>
+                </div>
+            </section>
+
+            <!-- Controls -->
+            <section class="controls">
+                <div class="search-box">
+                    <input
+                        type="text"
+                        id="search-input"
+                        placeholder="Cari berdasarkan kode produk..."
+                        aria-label="Cari produk"
+                    >
+                </div>
+                <button class="refresh-btn" id="refresh-btn" aria-label="Refresh data">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    Refresh Data
+                </button>
+            </section>
+
+            <!-- Stock Cards Grid -->
+            <section id="stock-container" class="stock-grid">
+                <!-- Cards will be dynamically inserted here -->
+            </section>
+
+            <!-- Last Update -->
+            <div class="last-update" id="last-update"></div>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <p>&copy; 2025 @roby ch..@lintas paket</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <div class="toast-icon" id="toast-icon"></div>
+        <div class="toast-content">
+            <div class="toast-title" id="toast-title"></div>
+            <div class="toast-message" id="toast-message"></div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ================================================
+         * STOCK CHECKER APPLICATION
+         * Single File HTML Application with API Integration
+         * ================================================
+         */
+
+        // ===== CONFIGURATION =====
+        const CONFIG = {
+            API_URL: 'https://panel.khfy-store.com/api_v3/cek_stock_akrab_v2',
+            TIMEOUT: 10000, // 10 seconds
+            REFRESH_INTERVAL: 3600000, // 1 hour auto-refresh
+            PROXY_SERVICES: [
+                'https://api.allorigins.win/raw?url=',
+                'https://corsproxy.io/?',
+                'https://cors-anywhere.herokuapp.com/'
+            ],
+            STORAGE_KEY: 'stockData',
+            CACHE_DURATION: 60000 // 1 minute cache
+        };
+
+        // ===== STATE MANAGEMENT =====
+        const state = {
+            isLoading: false,
+            stockData: [],
+            filteredData: [],
+            lastUpdate: null,
+            isConnected: false,
+            searchQuery: '',
+            refreshInterval: null
+        };
+
+        // ===== DOM ELEMENTS =====
+        const elements = {
+            stockContainer: document.getElementById('stock-container'),
+            searchInput: document.getElementById('search-input'),
+            refreshBtn: document.getElementById('refresh-btn'),
+            statusDot: document.getElementById('status-dot'),
+            statusText: document.getElementById('status-text'),
+            statusMessage: document.getElementById('status-message'),
+            totalProducts: document.getElementById('total-products'),
+            inStock: document.getElementById('in-stock'),
+            lowStock: document.getElementById('low-stock'),
+            outOfStock: document.getElementById('out-of-stock'),
+            lastUpdate: document.getElementById('last-update'),
+            toast: document.getElementById('toast'),
+            toastIcon: document.getElementById('toast-icon'),
+            toastTitle: document.getElementById('toast-title'),
+            toastMessage: document.getElementById('toast-message')
+        };
+
+        // ===== UTILITY FUNCTIONS =====
+
+        /**
+         * Safely escape HTML to prevent XSS attacks
+         * @param {string} text - Text to escape
+         * @returns {string} Escaped text
+         */
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        /**
+         * Show toast notification
+         * @param {string} type - Type of toast (success, error, warning)
+         * @param {string} title - Title of the toast
+         * @param {string} message - Message content
+         */
+        function showToast(type, title, message) {
+            const icons = {
+                success: '✅',
+                error: '❌',
+                warning: '⚠️'
+            };
+
+            elements.toastIcon.textContent = icons[type] || 'ℹ️';
+            elements.toastTitle.textContent = title;
+            elements.toastMessage.textContent = message;
+            elements.toast.className = `toast ${type} show`;
+
+            setTimeout(() => {
+                elements.toast.classList.remove('show');
+            }, 4000);
+        }
+
+        /**
+         * Format date to locale string
+         * @param {Date} date - Date object
+         * @returns {string} Formatted date string
+         */
+        function formatDate(date) {
+            return new Date(date).toLocaleString('id-ID', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        /**
+         * Create a timeout promise
+         * @param {number} ms - Timeout in milliseconds
+         * @returns {Promise} Promise that rejects after timeout
+         */
+        function timeout(ms) {
+            return new Promise((_, reject) => {
+                setTimeout(() => reject(new Error('Request timeout')), ms);
+            });
+        }
+
+        /**
+         * Sleep/delay function
+         * @param {number} ms - Milliseconds to sleep
+         * @returns {Promise} Promise that resolves after delay
+         */
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // ===== API FUNCTIONS =====
+
+        /**
+         * Fetch stock data from API with fallback to proxy services
+         * @returns {Promise<Object>} Parsed stock data
+         */
+        async function fetchStockData() {
+            let lastError = null;
+
+            // Try direct API call first
+            try {
+                const response = await Promise.race([
+                    fetch(CONFIG.API_URL, {
+                        method: 'GET',
+                        headers: {
+                            'Accept': 'application/json'
+                        }
+                    }),
+                    timeout(CONFIG.TIMEOUT)
+                ]);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const text = await response.text();
+
+                if (!text.trim()) {
+                    throw new Error('Empty response from API');
+                }
+
+                const data = JSON.parse(text);
+                return validateAndParseData(data);
+            } catch (error) {
+                lastError = error;
+                console.warn('Direct API call failed, trying proxy services:', error.message);
+            }
+
+            // Try proxy services as fallback
+            for (const proxyBase of CONFIG.PROXY_SERVICES) {
+                try {
+                    await sleep(500); // Rate limiting between proxy attempts
+
+                    const response = await Promise.race([
+                        fetch(`${proxyBase}${encodeURIComponent(CONFIG.API_URL)}`, {
+                            method: 'GET',
+                            headers: {
+                                'Accept': 'application/json'
+                            }
+                        }),
+                        timeout(CONFIG.TIMEOUT)
+                    ]);
+
+                    if (!response.ok) {
+                        throw new Error(`Proxy HTTP error! status: ${response.status}`);
+                    }
+
+                    const text = await response.text();
+
+                    if (!text.trim()) {
+                        throw new Error('Empty response from proxy');
+                    }
+
+                    const data = JSON.parse(text);
+                    const parsedData = validateAndParseData(data);
+
+                    showToast('success', 'Berhasil', `Data berhasil dimuat melalui proxy ${proxyBase.split('//')[1]}`);
+                    return parsedData;
+                } catch (error) {
+                    lastError = error;
+                    console.warn(`Proxy ${proxyBase} failed:`, error.message);
+                    continue;
+                }
+            }
+
+            // All attempts failed, try cached data
+            const cachedData = getCachedData();
+            if (cachedData && cachedData.length > 0) {
+                showToast('warning', 'Menggunakan Data Tersimpan', 'API sedang tidak merespon. Menampilkan data terakhir yang tersimpan.');
+                return cachedData;
+            }
+
+            throw lastError || new Error('Failed to fetch data from all sources');
+        }
+
+        /**
+         * Validate and parse API response data
+         * @param {Object} data - Raw API response
+         * @returns {Array} Parsed stock data
+         */
+        function validateAndParseData(data) {
+            // Validate data structure
+            if (!data || typeof data !== 'object') {
+                throw new Error('Invalid data format: expected object');
+            }
+
+            if (data.status !== true) {
+                throw new Error('API returned false status');
+            }
+
+            if (!data.message || typeof data.message !== 'string') {
+                throw new Error('Invalid or missing message field');
+            }
+
+            // Parse message to extract stock data
+            const products = [];
+            const lines = data.message.split('\n').filter(line => line.trim());
+
+            for (const line of lines) {
+                const match = line.trim().match(/^([A-Z0-9]+)\s*\|\s*(\d+)\s*unit$/i);
+
+                if (match) {
+                    const code = match[1].toUpperCase();
+                    const stock = parseInt(match[2], 10);
+
+                    if (!isNaN(stock) && code) {
+                        products.push({
+                            code: code,
+                            stock: stock,
+                            status: determineStockStatus(stock)
+                        });
+                    }
+                }
+            }
+
+            if (products.length === 0) {
+                throw new Error('No valid product data found in response');
+            }
+
+            return products;
+        }
+
+        /**
+         * Determine stock status based on quantity
+         * @param {number} stock - Stock quantity
+         * @returns {string} Stock status (available, low, out)
+         */
+        function determineStockStatus(stock) {
+            if (stock === 0) return 'out';
+            if (stock <= 5) return 'low';
+            return 'available';
+        }
+
+        /**
+         * Cache data in localStorage
+         * @param {Array} data - Data to cache
+         */
+        function cacheData(data) {
+            try {
+                const cacheItem = {
+                    data: data,
+                    timestamp: Date.now()
+                };
+                localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(cacheItem));
+            } catch (error) {
+                console.warn('Failed to cache data:', error);
+            }
+        }
+
+        /**
+         * Get cached data from localStorage
+         * @returns {Array|null} Cached data or null
+         */
+        function getCachedData() {
+            try {
+                const cached = localStorage.getItem(CONFIG.STORAGE_KEY);
+                if (!cached) return null;
+
+                const parsed = JSON.parse(cached);
+                const age = Date.now() - parsed.timestamp;
+
+                if (age < CONFIG.CACHE_DURATION) {
+                    return parsed.data;
+                }
+
+                localStorage.removeItem(CONFIG.STORAGE_KEY);
+                return null;
+            } catch (error) {
+                console.warn('Failed to get cached data:', error);
+                return null;
+            }
+        }
+
+        // ===== UI RENDER FUNCTIONS =====
+
+        /**
+         * Render skeleton loading cards
+         */
+        function renderSkeleton() {
+            elements.stockContainer.innerHTML = '';
+
+            for (let i = 0; i < 6; i++) {
+                const skeletonCard = document.createElement('div');
+                skeletonCard.className = 'skeleton-card';
+                skeletonCard.innerHTML = `
+                    <div class="skeleton skeleton-header"></div>
+                    <div class="skeleton skeleton-badge"></div>
+                    <div class="skeleton skeleton-body"></div>
+                `;
+                elements.stockContainer.appendChild(skeletonCard);
+            }
+        }
+
+        /**
+         * Render error state
+         * @param {string} message - Error message
+         */
+        function renderError(message) {
+            elements.stockContainer.innerHTML = `
+                <div class="error-state">
+                    <div class="error-icon">⚠️</div>
+                    <h3>Terjadi Kesalahan</h3>
+                    <p>${escapeHtml(message)}</p>
+                    <button class="error-btn" onclick="loadData()">Coba Lagi</button>
+                </div>
+            `;
+        }
+
+        /**
+         * Render empty state
+         */
+        function renderEmpty() {
+            elements.stockContainer.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">🔍</div>
+                    <h3>Tidak Ada Hasil</h3>
+                    <p>Tidak ada produk yang sesuai dengan pencarian "${escapeHtml(state.searchQuery)}"</p>
+                </div>
+            `;
+        }
+
+        /**
+         * Render stock cards
+         * @param {Array} data - Stock data to render
+         */
+        function renderStockCards(data) {
+            elements.stockContainer.innerHTML = '';
+
+            if (!data || data.length === 0) {
+                renderEmpty();
+                return;
+            }
+
+            data.forEach((product) => {
+                const card = createStockCard(product);
+                elements.stockContainer.appendChild(card);
+            });
+        }
+
+        /**
+         * Create a stock card element
+         * @param {Object} product - Product data
+         * @returns {HTMLElement} Card element
+         */
+        function createStockCard(product) {
+            const card = document.createElement('div');
+            card.className = `stock-card ${product.status === 'out' ? 'out-of-stock' : 'available'}`;
+
+            const badgeText = {
+                available: 'TERSEDIA',
+                low: 'STOK MENIPIS',
+                out: 'HABIS'
+            };
+
+            const stockClass = {
+                available: product.stock > 10 ? 'high' : 'medium',
+                low: 'low',
+                out: 'zero'
+            };
+
+            card.innerHTML = `
+                <div class="stock-card-header">
+                    <span class="product-code">${escapeHtml(product.code)}</span>
+                    <span class="stock-badge ${product.status}">${badgeText[product.status]}</span>
+                </div>
+                <div class="stock-card-body">
+                    <span class="stock-label">Stok:</span>
+                    <span class="stock-value ${stockClass[product.status]}">${product.stock} unit</span>
+                </div>
+            `;
+
+            return card;
+        }
+
+        /**
+         * Update statistics display
+         * @param {Array} data - Stock data
+         */
+        function updateStats(data) {
+            const total = data.length;
+            const available = data.filter(p => p.status === 'available').length;
+            const low = data.filter(p => p.status === 'low').length;
+            const out = data.filter(p => p.status === 'out').length;
+
+            elements.totalProducts.textContent = total;
+            elements.inStock.textContent = available;
+            elements.lowStock.textContent = low;
+            elements.outOfStock.textContent = out;
+        }
+
+        /**
+         * Update connection status display
+         * @param {boolean} connected - Connection status
+         */
+        function updateConnectionStatus(connected) {
+            state.isConnected = connected;
+
+            elements.statusDot.className = `status-dot ${connected ? 'online' : 'offline'}`;
+            elements.statusText.textContent = connected ? 'Terhubung' : 'Terputus';
+            elements.statusMessage.textContent = connected
+                ? 'Koneksi ke server API berhasil'
+                : 'Tidak dapat terhubung ke server API. Menggunakan data tersimpan.';
+        }
+
+        /**
+         * Update last update timestamp
+         */
+        function updateLastUpdate() {
+            if (state.lastUpdate) {
+                elements.lastUpdate.textContent = `Terakhir diperbarui: ${formatDate(state.lastUpdate)}`;
+            }
+        }
+
+        /**
+         * Filter stock data based on search query
+         * @param {string} query - Search query
+         * @returns {Array} Filtered data
+         */
+        function filterData(query) {
+            const normalizedQuery = query.toLowerCase().trim();
+
+            if (!normalizedQuery) {
+                return state.stockData;
+            }
+
+            return state.stockData.filter(product =>
+                product.code.toLowerCase().includes(normalizedQuery)
+            );
+        }
+
+        // ===== MAIN FUNCTIONS =====
+
+        /**
+         * Load stock data from API
+         */
+        async function loadData() {
+            if (state.isLoading) return;
+
+            state.isLoading = true;
+            elements.refreshBtn.disabled = true;
+            elements.refreshBtn.classList.add('loading');
+
+            renderSkeleton();
+            updateConnectionStatus(false);
+
+            try {
+                const data = await fetchStockData();
+
+                // Validate data
+                if (!Array.isArray(data) || data.length === 0) {
+                    throw new Error('No stock data available');
+                }
+
+                // Update state
+                state.stockData = data;
+                state.filteredData = data;
+                state.lastUpdate = Date.now();
+
+                // Cache data
+                cacheData(data);
+
+                // Update UI
+                updateConnectionStatus(true);
+                updateStats(data);
+                renderStockCards(data);
+                updateLastUpdate();
+
+                showToast('success', 'Berhasil', `Data ${data.length} produk berhasil dimuat`);
+
+            } catch (error) {
+                console.error('Error loading data:', error);
+
+                // Update UI with error
+                updateConnectionStatus(false);
+                renderError(error.message || 'Gagal memuat data stok. Silakan coba lagi.');
+
+                showToast('error', 'Gagal', error.message || 'Terjadi kesalahan saat memuat data');
+
+            } finally {
+                state.isLoading = false;
+                elements.refreshBtn.disabled = false;
+                elements.refreshBtn.classList.remove('loading');
+            }
+        }
+
+        /**
+         * Handle search input
+         * @param {string} query - Search query
+         */
+        function handleSearch(query) {
+            state.searchQuery = query;
+            state.filteredData = filterData(query);
+            renderStockCards(state.filteredData);
+        }
+
+        /**
+         * Refresh data manually
+         */
+        function refreshData() {
+            loadData();
+        }
+
+        // ===== EVENT LISTENERS =====
+
+        // Search input with debouncing
+        let searchTimeout;
+        elements.searchInput.addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                handleSearch(e.target.value);
+            }, 300);
+        });
+
+        // Refresh button
+        elements.refreshBtn.addEventListener('click', refreshData);
+
+        // Handle online/offline events
+        window.addEventListener('online', () => {
+            showToast('success', 'Koneksi Pulih', 'Internet telah terhubung kembali');
+            if (!state.isConnected) {
+                loadData();
+            }
+        });
+
+        window.addEventListener('offline', () => {
+            showToast('warning', 'Koneksi Terputus', 'Tidak ada koneksi internet');
+            updateConnectionStatus(false);
+        });
+
+        // ===== INITIALIZATION =====
+
+        /**
+         * Initialize application
+         */
+        function init() {
+            console.log('Initializing Stock Checker Application...');
+
+            // Load initial data
+            loadData();
+
+            // Setup auto-refresh
+            state.refreshInterval = setInterval(() => {
+                if (document.visibilityState === 'visible') {
+                    console.log('Auto-refreshing data...');
+                    loadData();
+                }
+            }, CONFIG.REFRESH_INTERVAL);
+
+            // Handle page visibility
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    console.log('Page visible, refreshing data...');
+                    loadData();
+                }
+            });
+
+            console.log('Stock Checker Application initialized successfully');
+        }
+
+        // Start application when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+
+        // Export functions for global access (for event handlers in HTML)
+        window.loadData = loadData;
+    </script>
+</body>
+</html>
